@@ -521,6 +521,7 @@ export default async function handler(req, res) {
     for (const ev of body.events) {
       const src = ev.source || {};
       const targetId = src.groupId || src.roomId || src.userId;
+      console.log("LINE_EVENT_SOURCE:", JSON.stringify({ type: ev.type, targetId, src, text: ev.message && ev.message.text }));
       const msgText = (ev.message && ev.message.text ? ev.message.text : "").trim().toLowerCase();
       if (targetId && channelToken && ev.replyToken && (ev.type === "join" || msgText === "id" || msgText === "groupid")) {
         await fetch("https://api.line.me/v2/bot/message/reply", {
