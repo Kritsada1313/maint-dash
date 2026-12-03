@@ -405,6 +405,58 @@ nav.tabs button{white-space:nowrap;flex:0 0 auto}
 .snapimg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
 .snaptext{width:100%;min-height:180px;font-size:13px;line-height:1.55;white-space:pre;overflow-x:auto}
 .dirpill{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border-radius:999px;padding:2px 9px;border:1px solid var(--line)}
+/* ---- responsive board & mobile cards ---- */
+.mob-cards{display:none}
+.mob-filter-btn{display:none}
+.fab-add{display:none}
+.board-filters{display:contents}
+@media(max-width:720px){
+  .wrap{padding:10px 10px 84px}
+  header.top{gap:8px;padding-bottom:8px}
+  .brand h1{font-size:17px}
+  .brand p{display:none}
+  .datenav{width:100%;justify-content:space-between}
+  .datenav .day{flex:1;min-width:0;padding:5px 8px}
+  .datenav .day b{font-size:14px}
+  #pane-board .toolbar{gap:6px;padding:8px 10px}
+  #pane-board .toolbar .grow{display:none}
+  .mob-filter-btn{display:inline-flex;align-items:center;gap:5px;margin-left:auto}
+  .mob-filter-btn .fdot{width:7px;height:7px;border-radius:50%;background:var(--t-em);display:none}
+  .mob-filter-btn.has-f .fdot{display:inline-block}
+  #pane-board .board-filters{display:none;width:100%;flex-direction:column;gap:8px;padding-top:8px;margin-top:4px;border-top:1px solid var(--line-2)}
+  #pane-board .board-filters.open{display:flex}
+  #pane-board .board-filters .field{width:100%}
+  #pane-board .board-filters .field label{min-width:68px}
+  #pane-board .board-filters select,
+  #pane-board .board-filters input[type="text"]{flex:1;width:100%!important}
+  #pane-board .board-actions{display:flex!important;gap:6px;width:100%;flex-wrap:wrap}
+  #pane-board .board-actions .btn{flex:1 1 auto;text-align:center;justify-content:center}
+  #pane-board #addBtn{display:none}
+  .fab-add{
+    position:fixed;right:16px;bottom:18px;z-index:35;
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--ink);color:var(--panel);border:none;border-radius:999px;
+    padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.28);
+  }
+  .fab-add:active{transform:scale(.97)}
+  #pane-board #boardList{display:none}
+  #pane-board .mob-cards{display:flex;flex-direction:column;gap:8px;padding:10px}
+  .mcard{
+    background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--tc,var(--t-ot));
+    border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;
+  }
+  .mcard:active{background:var(--panel-2)}
+  .mcard-top{display:flex;align-items:center;gap:6px;font-size:12.5px}
+  .mcard-time{font-weight:700;color:var(--ink);font-size:13.5px}
+  .mcard-dur{color:var(--ink-3)}
+  .mcard-badge{margin-left:auto;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line-2)}
+  .mcard-badge.open{color:var(--bad);border-color:var(--bad)}
+  .mcard-mc{font-weight:700;font-size:14.5px;color:var(--ink);line-height:1.3}
+  .mcard-dt{font-size:13.5px;color:var(--ink-2);line-height:1.4}
+  .mcard-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px}
+  .mtag{font-size:11.5px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:999px;padding:2px 8px;color:var(--ink-2)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -470,26 +522,35 @@ nav.tabs button{white-space:nowrap;flex:0 0 auto}
         <button id="viewGantt" aria-pressed="true">Gantt</button>
         <button id="viewList" aria-pressed="false">รายการ</button>
       </div>
-      <div class="field" id="listRangeWrap" hidden><label for="listRange">ช่วง</label>
-        <select id="listRange"><option value="day">เฉพาะวันนี้</option><option value="7">7 วันล่าสุด</option><option value="month">เดือนนี้</option></select>
+      <button type="button" class="btn sm mob-filter-btn" id="boardFilterToggle"><span class="fdot"></span>ตัวกรอง / เครื่องมือ ▾</button>
+      <div class="board-filters" id="boardFilters">
+        <div class="field" id="listRangeWrap" hidden><label for="listRange">ช่วง</label>
+          <select id="listRange"><option value="day">เฉพาะวันนี้</option><option value="7">7 วันล่าสุด</option><option value="month">เดือนนี้</option></select>
+        </div>
+        <div class="field"><label for="lineFilter">สายผลิต</label><select id="lineFilter"><option value="">ทั้งหมด</option></select></div>
+        <div class="field"><label for="typeFilter">ประเภทงาน</label><select id="typeFilter"><option value="">ทั้งหมด</option></select></div>
+        <div class="field"><input type="text" id="searchBox" placeholder="ค้นหาเครื่องจักร / Job / รายละเอียด" style="width:220px"></div>
+        <div class="grow"></div>
+        <div class="board-actions" style="display:contents">
+          <button class="btn sm" id="snapBtn">Snapshot ส่งไลน์</button>
+          <button class="btn sm" id="exportBoard">ออกไฟล์ CSV</button>
+          <button class="btn sm" id="rosterBtn">ตั้งค่ารายชื่อ</button>
+        </div>
       </div>
-      <div class="field"><label for="lineFilter">สายผลิต</label><select id="lineFilter"><option value="">ทั้งหมด</option></select></div>
-      <div class="field"><label for="typeFilter">ประเภทงาน</label><select id="typeFilter"><option value="">ทั้งหมด</option></select></div>
-      <div class="field"><input type="text" id="searchBox" placeholder="ค้นหาเครื่องจักร / เลข Job / รายละเอียด" style="width:230px"></div>
-      <div class="grow"></div>
-      <button class="btn sm" id="snapBtn">Snapshot ส่งไลน์</button>
-      <button class="btn sm" id="exportBoard">ออกไฟล์ CSV</button>
-      <button class="btn sm" id="rosterBtn">ตั้งค่ารายชื่อ</button>
       <button class="btn primary" id="addBtn">+ ลงบันทึกงาน</button>
     </div>
     <div class="board">
       <div class="scroller" id="boardScroller"><div class="grid" id="grid"></div></div>
       <div id="emptyState" class="emptyrow" hidden>
         <b>ยังไม่มีการลงบันทึกของวันนี้</b>
-        กดปุ่ม “ลงบันทึกงาน” เพื่อบันทึกงานแรก แล้วแท่งงานจะขึ้นบนกระดานทันที
+        กดปุ่ม “+ ลงบันทึกงาน” เพื่อบันทึกงานแรก แล้วแท่งงานจะขึ้นบนกระดานทันที
       </div>
     </div>
-    <div class="tblwrap" id="boardListWrap" hidden style="border-radius:0 0 var(--radius) var(--radius)"><table class="dt" id="boardList"></table></div>
+    <div class="tblwrap" id="boardListWrap" hidden style="border-radius:0 0 var(--radius) var(--radius)">
+      <table class="dt" id="boardList"></table>
+      <div class="mob-cards" id="boardCards"></div>
+    </div>
+    <button type="button" class="fab-add" id="fabAddBtn" aria-label="ลงบันทึกงาน">+ ลงบันทึกงาน</button>
     <div class="sumgrid">
       <div class="card">
         <h2>ชั่วโมงงานรายคน</h2>
@@ -1095,6 +1156,7 @@ nav.tabs button{white-space:nowrap;flex:0 0 auto}
     </div>
     <footer>
       <button class="btn ghost left" id="snapCopy">คัดลอกข้อความ</button>
+      <button class="btn" id="snapLineBtn" style="border-color:#06C755;color:#06C755;font-weight:600">ส่งเข้า LINE</button>
       <button class="btn" id="snapCancel">ปิด</button>
       <button class="btn primary" id="snapSave">บันทึกรูป PNG</button>
     </footer>
@@ -1534,7 +1596,7 @@ var state = {
   editGp:null, editKz:null, editOpl:null, editRc:null,
   gpForm:{dir:"out"}, kzForm:{type:"single", team:[], benefits:[]}, oplForm:{type:"basic", trained:[]}, rcForm:{tool:"5why", whys:[""], fish:{}},
   perf:{range:"month", sort:"hours", view:"card", loading:false, loaded:"", entries:[], att:{}},
-  boardView:"gantt", attBrush:"in", planBrush:"D",
+  boardView:(window.innerWidth<=720?"list":"gantt"), attBrush:"in", planBrush:"D",
   events:[], editEv:null, evForm:{type:"shutdown"}, calExt:true,
   plans:[], tbm:[], editPlan:null, editTbm:null,
   staff:[], users:[], editStaff:null, editUser:null,
@@ -1956,6 +2018,8 @@ function render(){
   renderHeader(); renderSelects(); renderCounts();
   if(state.tab==="board"){
     var l=visibleEntries().concat(carryEntries());
+    var hasF=!!(state.filters.line || state.filters.type || state.filters.q.trim() || (state.boardView==="list" && state.list.range!=="day"));
+    $("boardFilterToggle").classList.toggle("has-f", hasF);
     $("viewGantt").setAttribute("aria-pressed", state.boardView==="gantt");
     $("viewList").setAttribute("aria-pressed", state.boardView==="list");
     $("listRangeWrap").hidden = (state.boardView!=="list");
@@ -3422,6 +3486,34 @@ function renderBoardList(){
   $("boardList").querySelectorAll("[data-goto]").forEach(function(b){
     b.addEventListener("click", function(){ var p=b.getAttribute("data-goto").split("|"); gotoDate(p[0], p[1]); });
   });
+
+  var cards = rows.map(function(e){
+    var t=typeOf(e.type), sp=span(e), dur=((sp.e-sp.s)/60).toFixed(1);
+    var done=(!e.status||e.status==="done");
+    var stText = done ? "เสร็จแล้ว" : (STATUS[e.status]||"");
+    var timeStr = esc(e._carry?e.realStart:e.start)+'–'+esc(e._carry?(e.realEnd+" (+1)"):endLabel(e));
+    var actAttr = e._carry ? ('data-goto="'+esc(e._date)+'|'+esc(e.id)+'"') : (e._date===state.date ? ('data-edit="'+esc(e.id)+'"') : '');
+    var tags = [];
+    if(multi) tags.push('<span class="mtag">'+esc(thDate(e._date))+'</span>');
+    tags.push('<span class="mtag">'+esc(t.id)+(e.line?' · '+esc(e.line):'')+'</span>');
+    if((e.workers||[]).length) tags.push('<span class="mtag">'+esc(e.workers.join(", "))+'</span>');
+    if(e.jobNo) tags.push('<span class="mtag">Job '+esc(e.jobNo)+'</span>');
+    if(e.parts) tags.push('<span class="mtag" style="color:var(--t-sv)">เบิกของ'+(e.partsList?': '+esc(e.partsList):'')+'</span>');
+    if(e._carry) tags.push('<span class="cmark">ต่อจากเมื่อวาน</span>');
+    return '<div class="mcard" '+actAttr+' style="--tc:'+cvar(t.css)+'">'
+      +'<div class="mcard-top"><span class="mcard-time">'+timeStr+'</span><span class="mcard-dur">('+dur+' ชม.)</span>'
+      +'<span class="mcard-badge'+(done?'':' open')+'">'+esc(stText)+'</span></div>'
+      +'<div class="mcard-mc">'+esc(e.machine||t.name)+'</div>'
+      +(e.detail?'<div class="mcard-dt">'+esc(e.detail)+'</div>':'')
+      +(e.note?'<div class="sub">หมายเหตุ: '+esc(e.note)+'</div>':'')
+      +'<div class="mcard-meta">'+tags.join("")+'</div>'
+      +'</div>';
+  }).join("");
+  $("boardCards").innerHTML = cards || '<div class="emptyrow"><b>ยังไม่มีรายการในช่วงที่เลือก</b>กดปุ่ม “+ ลงบันทึกงาน” มุมขวาล่างเพื่อเพิ่มรายการแรก</div>';
+  $("boardCards").querySelectorAll("[data-edit]").forEach(function(c){ c.addEventListener("click", function(){ openEntry(c.getAttribute("data-edit")); }); });
+  $("boardCards").querySelectorAll("[data-goto]").forEach(function(c){
+    c.addEventListener("click", function(){ var p=c.getAttribute("data-goto").split("|"); gotoDate(p[0], p[1]); });
+  });
 }
 
 /* ================= snapshot for LINE ================= */
@@ -3786,6 +3878,41 @@ async function saveSnapImage(){
     a.href=$("snapImg").src; a.download=name; a.click();
     toast("บันทึกรูปแล้ว");
   }catch(e){ toast("กดค้างที่รูปเพื่อบันทึกแทนได้"); }
+}
+async function sendSnapToLine(){
+  var btn=$("snapLineBtn");
+  if(!API || API.indexOf("/")!==0){
+    toast("ปุ่มส่งเข้า LINE ใช้ได้เมื่อเชื่อมต่อหลังบ้าน Vercel");
+    return;
+  }
+  btn.disabled=true;
+  var origTxt=btn.textContent;
+  btn.textContent="กำลังส่ง…";
+  try{
+    var payload={
+      kind: snapKind,
+      date: snapKind==="pm" ? today() : state.date,
+      filters: snapKind==="pm" ? state.pmF : state.filters,
+      by: state.me || ""
+    };
+    if(state.auth.token) payload.token=state.auth.token;
+    var k=apiKeySaved();
+    if(k) payload.key=k;
+    var r=await fetch("/api/line-send", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    var j=await r.json();
+    if(j && j.error==="auth"){ handleAuthLost(); throw new Error("กรุณาเข้าสู่ระบบใหม่"); }
+    if(!r.ok || !j || !j.ok) throw new Error((j&&j.error)||("HTTP "+r.status));
+    toast("ส่งการ์ดรายงานเข้า LINE แล้ว");
+  }catch(e){
+    toast(e.message || "ส่งเข้า LINE ไม่สำเร็จ");
+  }finally{
+    btn.disabled=false;
+    btn.textContent=origTxt;
+  }
 }
 async function copySnapText(){
   var t=$("snapText").value;
@@ -5178,6 +5305,11 @@ $("evDelete").addEventListener("click", function(){
   armDelete($("evDelete"), function(){ var id=state.editEv.id; $("evMask").classList.remove("on"); delDoc("events",id).then(function(){ toast("ลบรายการแล้ว"); }); });
 });
 $("exportCal").addEventListener("click", exportCal);
+$("boardFilterToggle").addEventListener("click", function(){
+  var box=$("boardFilters"), open=box.classList.toggle("open");
+  this.innerHTML='<span class="fdot"></span>ตัวกรอง / เครื่องมือ '+(open?'▴':'▾');
+});
+$("fabAddBtn").addEventListener("click", function(){ openEntry(null); });
 $("viewGantt").addEventListener("click", function(){ state.boardView="gantt"; render(); });
 $("viewList").addEventListener("click", function(){ state.boardView="list"; render(); loadList(false); });
 $("listRange").addEventListener("change", function(){ state.list.range=this.value; render(); loadList(true); });
@@ -5188,6 +5320,7 @@ $("snapCancel").addEventListener("click", function(){ $("snapMask").classList.re
 $("snapTabImg").addEventListener("click", function(){ snapTab(true); });
 $("snapTabTxt").addEventListener("click", function(){ snapTab(false); });
 $("snapSave").addEventListener("click", saveSnapImage);
+$("snapLineBtn").addEventListener("click", sendSnapToLine);
 $("snapCopy").addEventListener("click", copySnapText);
 $("exportBoard").addEventListener("click", exportBoard);
 $("exportShift").addEventListener("click", exportShift);
